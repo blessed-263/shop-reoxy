@@ -30,6 +30,19 @@ const marketMeta: Record<Country, { label: string }> = {
 
 const price = "1 000 ₽";
 
+/** Drop new customer pics in /public/images/customers and add them here. */
+const customerShots: Array<{
+  id: string;
+  src: string;
+  place: string;
+}> = [
+  { id: "c-02", src: "/images/customers/02.jpg", place: "BULAWAYO" },
+  { id: "c-03", src: "/images/customers/03.jpg", place: "HARARE" },
+  { id: "c-04", src: "/images/customers/04.jpg", place: "JOHANNESBURG" },
+  { id: "c-05", src: "/images/customers/05.jpg", place: "GWERU" },
+  { id: "c-06", src: "/images/customers/06.jpg", place: "NAIROBI" },
+];
+
 const products: Array<{
   id: string;
   code: string;
@@ -116,6 +129,10 @@ function buildWhatsAppCheckout(cart: CartItem[], market: Country) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
+const sendPicHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  "Hey REOXY — here's my pic wearing the jersey 🔥",
+)}`;
+
 export default function App() {
   const [entered, setEntered] = useState(false);
   const [market, setMarket] = useState<Country>("SA");
@@ -126,6 +143,7 @@ export default function App() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [addedFlash, setAddedFlash] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState<number | null>(null);
 
   const visibleProducts = useMemo(
     () => products.filter((product) => product.market === market),
@@ -148,12 +166,28 @@ export default function App() {
   }, [activeId]);
 
   useEffect(() => {
-    if (!activeProduct && !cartOpen) return;
+    if (!activeProduct && !cartOpen && galleryOpen === null) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (cartOpen) setCartOpen(false);
+        if (galleryOpen !== null) setGalleryOpen(null);
+        else if (cartOpen) setCartOpen(false);
         else if (activeProduct) setActiveId(null);
+      }
+      if (galleryOpen !== null && customerShots.length > 0) {
+        if (event.key === "ArrowRight") {
+          setGalleryOpen((index) =>
+            index === null ? null : (index + 1) % customerShots.length,
+          );
+        }
+        if (event.key === "ArrowLeft") {
+          setGalleryOpen((index) =>
+            index === null
+              ? null
+              : (index - 1 + customerShots.length) % customerShots.length,
+          );
+        }
+        return;
       }
       if (!activeProduct || cartOpen) return;
       if (event.key === "ArrowRight") {
@@ -175,7 +209,7 @@ export default function App() {
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [activeProduct, cartOpen]);
+  }, [activeProduct, cartOpen, galleryOpen]);
 
   const addToCart = () => {
     if (!activeProduct) return;
@@ -249,15 +283,23 @@ export default function App() {
             "icon-btn",
             "menu-toggle",
             zoomed ? "is-zoom" : "",
-            activeProduct ? "is-back" : "",
+            activeProduct || galleryOpen !== null ? "is-back" : "",
           ]
             .filter(Boolean)
             .join(" ")}
           aria-label={
-            activeProduct ? "Back" : zoomed ? "Zoom out" : "Zoom in"
+            activeProduct || galleryOpen !== null
+              ? "Back"
+              : zoomed
+                ? "Zoom out"
+                : "Zoom in"
           }
           aria-pressed={zoomed}
           onClick={() => {
+            if (galleryOpen !== null) {
+              setGalleryOpen(null);
+              return;
+            }
             if (activeProduct) {
               setActiveId(null);
               return;
@@ -285,6 +327,7 @@ export default function App() {
                 setActiveId(null);
                 setZoomed(false);
                 setCartOpen(false);
+                setGalleryOpen(null);
               }}
             >
               {item}
@@ -335,6 +378,47 @@ export default function App() {
           {visibleProducts.length === 0 && (
             <p className="empty">NO STOCK IN THIS MARKET</p>
           )}
+        </section>
+
+        <section className="gallery" id="worn" aria-label="Customer gallery">
+          <header className="gallery__head">
+            <h2 className="gallery__title">WORN</h2>
+            <p className="gallery__copy">
+              REAL PICS FROM THE CREW — SEND YOURS AND WE PUT YOU UP
+            </p>
+          </header>
+
+          <ul className="gallery__mosaic">
+            {customerShots.map((shot, index) => (
+              <li
+                key={shot.id}
+                className={`gallery__cell gallery__cell--${(index % 5) + 1}`}
+              >
+                <button
+                  type="button"
+                  className="gallery__shot"
+                  onClick={() => setGalleryOpen(index)}
+                  aria-label={`Open photo from ${shot.place}`}
+                >
+                  <img src={shot.src} alt={`REOXY worn in ${shot.place}`} />
+                  <span className="gallery__place">{shot.place}</span>
+                </button>
+              </li>
+            ))}
+
+            <li className="gallery__cell gallery__cell--send">
+              <a
+                className="gallery__send"
+                href={sendPicHref}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span className="gallery__send-mark">+</span>
+                <span className="gallery__send-label">SEND YOUR PIC</span>
+                <span className="gallery__send-hint">VIA WHATSAPP</span>
+              </a>
+            </li>
+          </ul>
         </section>
       </main>
 
@@ -413,6 +497,57 @@ export default function App() {
               {addedFlash ? "ADDED" : "ADD TO CART"}
             </button>
           </div>
+        </div>
+      )}
+
+      {galleryOpen !== null && customerShots[galleryOpen] && (
+        <div
+          className="gallery-view"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Customer photo"
+        >
+          {customerShots.length > 1 && (
+            <button
+              type="button"
+              className="gallery-view__nav gallery-view__nav--prev"
+              aria-label="Previous photo"
+              onClick={() =>
+                setGalleryOpen(
+                  (index) =>
+                    index === null
+                      ? null
+                      : (index - 1 + customerShots.length) %
+                        customerShots.length,
+                )
+              }
+            >
+              ‹
+            </button>
+          )}
+
+          <figure className="gallery-view__figure">
+            <img
+              src={customerShots[galleryOpen].src}
+              alt={`REOXY worn in ${customerShots[galleryOpen].place}`}
+            />
+            <figcaption>{customerShots[galleryOpen].place}</figcaption>
+          </figure>
+
+          {customerShots.length > 1 && (
+            <button
+              type="button"
+              className="gallery-view__nav gallery-view__nav--next"
+              aria-label="Next photo"
+              onClick={() =>
+                setGalleryOpen((index) =>
+                  index === null ? null : (index + 1) % customerShots.length,
+                )
+              }
+            >
+              ›
+            </button>
+          )}
         </div>
       )}
 
