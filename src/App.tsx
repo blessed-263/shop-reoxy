@@ -1,7 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
-import landingImage from "./assets/landing.jpg";
 
-type Country = "SA" | "ZIM" | "KEN" | "BOT" | "ZAM";
+type Country =
+  | "SA"
+  | "ZIM"
+  | "KEN"
+  | "BOT"
+  | "ZAM"
+  | "ETH"
+  | "MAR"
+  | "TAN"
+  | "ANG"
+  | "RWA"
+  | "UGA"
+  | "SLE"
+  | "MWI"
+  | "SOM"
+  | "CIV"
+  | "CMR";
 type Size = "S" | "M" | "L" | "XL";
 
 type CartItem = {
@@ -14,10 +29,27 @@ type CartItem = {
   qty: number;
 };
 
-/** Update with the live ReOxy WhatsApp number (digits only, country code included). */
-const WHATSAPP_NUMBER = "27000000000";
+/** Live ReOxy WhatsApp number (digits only, country code included). */
+const WHATSAPP_NUMBER = "79850520466";
 
-const markets: Country[] = ["SA", "ZIM", "KEN", "BOT", "ZAM"];
+const markets: Country[] = [
+  "SA",
+  "ZIM",
+  "KEN",
+  "BOT",
+  "ZAM",
+  "ETH",
+  "MAR",
+  "TAN",
+  "ANG",
+  "RWA",
+  "UGA",
+  "SLE",
+  "MWI",
+  "SOM",
+  "CIV",
+  "CMR",
+];
 const sizes: Size[] = ["S", "M", "L", "XL"];
 
 const marketMeta: Record<Country, { label: string }> = {
@@ -26,21 +58,38 @@ const marketMeta: Record<Country, { label: string }> = {
   KEN: { label: "KENYA" },
   BOT: { label: "BOTSWANA" },
   ZAM: { label: "ZAMBIA" },
+  ETH: { label: "ETHIOPIA" },
+  MAR: { label: "MOROCCO" },
+  TAN: { label: "TANZANIA" },
+  ANG: { label: "ANGOLA" },
+  RWA: { label: "RWANDA" },
+  UGA: { label: "UGANDA" },
+  SLE: { label: "SIERRA LEONE" },
+  MWI: { label: "MALAWI" },
+  SOM: { label: "SOMALIA" },
+  CIV: { label: "COTE D'IVOIRE" },
+  CMR: { label: "CAMEROON" },
 };
 
 const price = "1 000 ₽";
 
-/** Drop new customer pics in /public/images/customers and add them here. */
+/** Drop real customer pics in /public/images/customers and add them here. */
 const customerShots: Array<{
   id: string;
   src: string;
   place: string;
-}> = [
-  { id: "c-02", src: "/images/customers/02.jpg", place: "BULAWAYO" },
-  { id: "c-03", src: "/images/customers/03.jpg", place: "HARARE" },
-  { id: "c-04", src: "/images/customers/04.jpg", place: "JOHANNESBURG" },
-  { id: "c-05", src: "/images/customers/05.jpg", place: "GWERU" },
-  { id: "c-06", src: "/images/customers/06.jpg", place: "NAIROBI" },
+}> = [];
+
+/** Hung-jersey landing plates — same room, different kits. */
+const landingShots = [
+  "/images/landing/zim.jpg",
+  "/images/landing/sa.jpg",
+  "/images/landing/zim-black.jpg",
+  "/images/landing/ken.jpg",
+  "/images/landing/bot.jpg",
+  "/images/landing/zam.jpg",
+  "/images/landing/zim-green.jpg",
+  "/images/landing/zim-pink.jpg",
 ];
 
 const products: Array<{
@@ -110,6 +159,90 @@ const products: Array<{
     market: "ZAM",
     price,
   },
+  {
+    id: "jr-09",
+    code: "JR-09",
+    shots: ["/images/jr-ken-alt.jpg", "/images/jr-ken-alt-02.jpg"],
+    market: "KEN",
+    price,
+  },
+  {
+    id: "jr-10",
+    code: "JR-10",
+    shots: ["/images/jr-eth.jpg", "/images/jr-eth-02.jpg"],
+    market: "ETH",
+    price,
+  },
+  {
+    id: "jr-11",
+    code: "JR-11",
+    shots: ["/images/jr-mar.jpg", "/images/jr-mar-02.jpg"],
+    market: "MAR",
+    price,
+  },
+  {
+    id: "jr-12",
+    code: "JR-12",
+    shots: ["/images/jr-tan.jpg", "/images/jr-tan-02.jpg"],
+    market: "TAN",
+    price,
+  },
+  {
+    id: "jr-13",
+    code: "JR-13",
+    shots: ["/images/jr-ang.jpg", "/images/jr-ang-02.jpg"],
+    market: "ANG",
+    price,
+  },
+  {
+    id: "jr-14",
+    code: "JR-14",
+    shots: ["/images/jr-rwa.jpg", "/images/jr-rwa-02.jpg"],
+    market: "RWA",
+    price,
+  },
+  {
+    id: "jr-15",
+    code: "JR-15",
+    shots: ["/images/jr-uga.jpg", "/images/jr-uga-02.jpg"],
+    market: "UGA",
+    price,
+  },
+  {
+    id: "jr-16",
+    code: "JR-16",
+    shots: ["/images/jr-sle.jpg", "/images/jr-sle-02.jpg"],
+    market: "SLE",
+    price,
+  },
+  {
+    id: "jr-17",
+    code: "JR-17",
+    shots: ["/images/jr-mwi.jpg", "/images/jr-mwi-02.jpg"],
+    market: "MWI",
+    price,
+  },
+  {
+    id: "jr-18",
+    code: "JR-18",
+    shots: ["/images/jr-som.jpg", "/images/jr-som-02.jpg"],
+    market: "SOM",
+    price,
+  },
+  {
+    id: "jr-19",
+    code: "JR-19",
+    shots: ["/images/jr-civ.jpg", "/images/jr-civ-02.jpg"],
+    market: "CIV",
+    price,
+  },
+  {
+    id: "jr-20",
+    code: "JR-20",
+    shots: ["/images/jr-cmr.jpg", "/images/jr-cmr-02.jpg"],
+    market: "CMR",
+    price,
+  },
 ];
 
 function buildWhatsAppCheckout(cart: CartItem[], market: Country) {
@@ -144,6 +277,7 @@ export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [addedFlash, setAddedFlash] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState<number | null>(null);
+  const [landingIndex, setLandingIndex] = useState(0);
 
   const visibleProducts = useMemo(
     () => products.filter((product) => product.market === market),
@@ -164,6 +298,16 @@ export default function App() {
     setShotIndex(0);
     setSelectedSize("M");
   }, [activeId]);
+
+  useEffect(() => {
+    if (entered || landingShots.length < 2) return;
+
+    const id = window.setInterval(() => {
+      setLandingIndex((index) => (index + 1) % landingShots.length);
+    }, 4800);
+
+    return () => window.clearInterval(id);
+  }, [entered]);
 
   useEffect(() => {
     if (!activeProduct && !cartOpen && galleryOpen === null) return;
@@ -255,12 +399,18 @@ export default function App() {
     return (
       <section className="landing" aria-label="ReOxy shop entry">
         <div className="landing__media" aria-hidden>
-          <img src={landingImage} alt="" />
+          {landingShots.map((shot, index) => (
+            <img
+              key={shot}
+              src={shot}
+              alt=""
+              className={index === landingIndex ? "is-active" : ""}
+            />
+          ))}
           <div className="landing__veil" />
         </div>
 
         <div className="landing__content">
-          <p className="landing__mark">SHOP.REOXY.CO.ZW</p>
           <h1 className="landing__brand">REOXY</h1>
           <button
             type="button"

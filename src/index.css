@@ -72,14 +72,15 @@ ul {
   height: 100svh;
   min-height: 100svh;
   overflow: hidden;
-  background: #050505;
-  color: #fff;
+  background: #f3f3f3;
+  color: #111;
 }
 
 .landing__media {
   position: absolute;
   inset: 0;
   z-index: 0;
+  background: #f3f3f3;
 }
 
 .landing__media img {
@@ -89,9 +90,20 @@ ul {
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: 72% center;
-  filter: contrast(1.05) saturate(1.05);
-  animation: landing-drift 6s ease-out both;
+  object-position: center center;
+  filter: contrast(1.02) saturate(1.02);
+  opacity: 0;
+  transform: scale(1.015);
+  transition:
+    opacity 2.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 5.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+  will-change: opacity, transform;
+}
+
+.landing__media img.is-active {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 1;
 }
 
 .landing__veil {
@@ -100,8 +112,13 @@ ul {
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at center, rgba(5, 5, 5, 0.25) 0%, rgba(5, 5, 5, 0.55) 55%, rgba(5, 5, 5, 0.78) 100%),
-    linear-gradient(180deg, rgba(5, 5, 5, 0.35) 0%, rgba(5, 5, 5, 0.15) 40%, rgba(5, 5, 5, 0.7) 100%);
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0) 35%,
+      rgba(255, 255, 255, 0.15) 62%,
+      rgba(255, 255, 255, 0.72) 100%
+    );
 }
 
 .landing__content {
@@ -119,14 +136,6 @@ ul {
   max-width: none;
 }
 
-.landing__mark {
-  margin: 0 0 1.25rem;
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  color: rgba(255, 255, 255, 0.55);
-  animation: landing-rise 0.9s 0.05s ease both;
-}
-
 .landing__brand {
   margin: 0;
   font-size: clamp(4.2rem, 16vw, 10.5rem);
@@ -141,7 +150,7 @@ ul {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #fff;
+  color: #111;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.32em;
@@ -167,16 +176,7 @@ ul {
 
 @media (max-width: 720px) {
   .landing__media img {
-    object-position: 60% center;
-  }
-}
-
-@keyframes landing-drift {
-  from {
-    transform: scale(1.1);
-  }
-  to {
-    transform: scale(1);
+    object-position: center 40%;
   }
 }
 
@@ -196,9 +196,10 @@ ul {
   top: 0;
   z-index: 50;
   display: grid;
-  grid-template-columns: 40px 1fr 40px;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
   align-items: center;
-  padding: 16px 14px;
+  gap: 6px;
+  padding: 12px 10px;
   background: var(--bg);
 }
 
@@ -288,11 +289,14 @@ ul {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 12px 16px;
+  gap: 8px 12px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 4px;
 }
 
 .nav__item {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--muted);
 }
 
